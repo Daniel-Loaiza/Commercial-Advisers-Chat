@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const API_URL = 'https://jtomas762.app.n8n.cloud/webhook/2a893d2c-3a33-4151-8576-9fbb59ef2687';
+const API_URL = 'https://korus.app.n8n.cloud/webhook/2a893d2c-3a33-4151-8576-9fbb59ef2687';
 
 interface Message {
     role: 'user' | 'assistant' | 'system' | 'error';
