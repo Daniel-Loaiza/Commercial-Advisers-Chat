@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const API_URL = 'https://korus.app.n8n.cloud/webhook/c95ecfbf-e6b5-4075-a556-3addb96401d6';
+const API_URL =
+    import.meta.env.VITE_API_URL ||
+    'https://korus.app.n8n.cloud/webhook/c95ecfbf-e6b5-4075-a556-3addb96401d6';
 
 interface Message {
     role: 'user' | 'assistant' | 'system' | 'error';
@@ -28,18 +30,23 @@ const ChatApp: React.FC = () => {
 
     const fetchMessages = async () => {
         setIsLoading(true);
+        setError(null);
         try {
             const response = await fetch(API_URL, { method: 'GET' });
-            if (response.ok) {
-                const data = await response.json();
-                // Handle potential array of messages or single message
-                if (Array.isArray(data)) {
-                    setMessages(data.map(m => ({ role: 'assistant', content: m.msg || m.content || JSON.stringify(m) })));
-                }
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const contentType = response.headers.get('content-type') || '';
+            const payload = contentType.includes('application/json')
+                ? await response.json()
+                : await response.text();
+
+            if (Array.isArray(payload)) {
+                setMessages(payload.map(m => ({ role: 'assistant', content: m.msg || m.content || JSON.stringify(m) })));
+            } else if (typeof payload === 'string' && payload.trim()) {
+                setMessages([{ role: 'assistant', content: payload }]);
             }
         } catch (err) {
             console.error('GET failed or unsupported', err);
-            // Graceful handling as per requirements
         } finally {
             setIsLoading(false);
         }
